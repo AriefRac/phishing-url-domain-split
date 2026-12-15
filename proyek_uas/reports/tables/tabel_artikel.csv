@@ -1,0 +1,6 @@
+model,konfigurasi_Lengkap,F1_CV Lengkap,F1_CV Tanpa IsHTTPS,F1_CV URL saja,F1_CV URL saja tanpa IsHTTPS,ambang,F1_test,FP_test,FN_test,biaya_test,PR_AUC_test
+Dummy (selalu phishing),konstan,0.6007 +/- 0.0080,0.6007 +/- 0.0080,0.6007 +/- 0.0080,0.6007 +/- 0.0080,0.5,0.5943,26975,0,26975,0.42274
+Regresi logistik,C=1.0,0.9991 +/- 0.0001,0.9980 +/- 0.0003,0.9968 +/- 0.0003,0.9966 +/- 0.0004,0.25,0.9989,30,13,95,0.99999
+Pohon keputusan,max_depth=16,0.9985 +/- 0.0004,0.9970 +/- 0.0004,0.9957 +/- 0.0004,0.9903 +/- 0.0006,0.25,0.9987,24,26,154,0.9981
+HistGradientBoosting,max_leaf_nodes=15,0.9999 +/- 0.0001,0.9993 +/- 0.0002,0.9966 +/- 0.0003,0.9962 +/- 0.0004,0.25,0.9999,2,2,12,1.0
+MLP,"hidden_layer_sizes=(8,)",0.9996 +/- 0.0001,0.9991 +/- 0.0001,0.9976 +/- 0.0003,0.9973 +/- 0.0002,0.35,0.9995,16,4,36,1.0

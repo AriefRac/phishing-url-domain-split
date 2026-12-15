@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Presentasi P15 - Deteksi URL Phishing pada Domain yang Belum Terlihat</title>
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1a202c; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .s { width: 13.333in; height: 7.5in; padding: 0.42in 0.6in 0.5in; position: relative; page-break-after: always; overflow: hidden; }
+  .s:last-child { page-break-after: auto; }
+  .no { position: absolute; top: 0.42in; right: 0.6in; font-size: 13px; color: #a0aec0; }
+  .tag { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #2b6cb0; margin-bottom: 4px; }
+  h1 { font-size: 35px; margin: 0 0 14px; line-height: 1.2; }
+  h2 { font-size: 20px; margin: 0 0 6px; color: #2b6cb0; }
+  p, li { font-size: 19px; line-height: 1.42; margin: 0 0 6px; }
+  ul { margin: 0 0 8px; padding-left: 20px; }
+  .src { position: absolute; bottom: 0.2in; left: 0.6in; right: 0.6in; font-size: 12.5px; color: #718096; border-top: 1px solid #e2e8f0; padding-top: 5px; }
+  .cols { display: flex; gap: 0.35in; }
+  .cols > div { flex: 1; }
+  .box { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 16px; background: #f7fafc; }
+  .key { border-left: 5px solid #2b6cb0; background: #ebf4ff; padding: 10px 16px; border-radius: 4px; }
+  .warn { border-left: 5px solid #c53030; background: #fff5f5; padding: 10px 16px; border-radius: 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 17px; }
+  th, td { border-bottom: 1px solid #e2e8f0; padding: 7px 9px; text-align: left; }
+  th { background: #edf2f7; font-weight: 600; }
+  td.n, th.n { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+  tr.best td { background: #ebf4ff; font-weight: 700; }
+  .big { font-size: 40px; font-weight: 700; color: #2b6cb0; line-height: 1; }
+  .muted { color: #718096; }
+  img { display: block; max-width: 100%; }
+  .flow { display: flex; align-items: center; gap: 10px; margin: 6px 0 14px; }
+  .flow .st { flex: 1; border: 2px solid #2b6cb0; border-radius: 8px; padding: 8px 10px; text-align: center; font-size: 16.5px; line-height: 1.3; }
+  .flow .st.lock { border-color: #c53030; background: #fff5f5; }
+  .flow .ar { font-size: 22px; color: #718096; }
+  small { font-size: 15px; }
+</style>
+</head>
+<body>
+
+<!-- 1 ---------------------------------------------------------------- -->
+<section class="s" style="padding-top:0.9in">
+  <div class="tag">Presentasi Proyek UAS Pembelajaran Mesin · Pertemuan 15</div>
+  <h1 style="font-size:38px; max-width: 11in">Deteksi URL Phishing pada Domain yang Belum Pernah Dilihat: Seberapa Besar Skor Bergantung pada Fitur Jalan Pintas?</h1>
+  <p style="font-size:19px; margin-bottom: 26px">Muhamad Arief Rachmatullah · NIM 241730035 · Kelas 5 INF A · Informatika · Desember 2026</p>
+  <div class="cols">
+    <div class="box"><h2>Masalah</h2><p>Analis keamanan menerima lebih banyak URL mencurigakan daripada yang sanggup diperiksa. Mana yang diperiksa lebih dulu?</p></div>
+    <div class="box"><h2>Hasil</h2><p>HistGradientBoosting membuat <b>4 galat dari 46.729 URL test</b> (2 FP, 2 FN). Regresi logistik membuat 43, baseline Dummy 26.975.</p></div>
+    <div class="box"><h2>Peringatan</h2><p>Skor ini bergantung pada jejak pengumpulan data. Tanpa <code>IsHTTPS</code> dan fitur halaman, galat naik menjadi 196.</p></div>
+  </div>
+  <p class="muted" style="margin-top:22px">Rekomendasi: dipakai untuk <b>menyusun antrean pemeriksaan</b>, bukan untuk memblokir otomatis.</p>
+  <div class="src">Semua angka di slide ini berasal dari output notebook final P14 (<code>proyek_uas/notebooks/…_P14_TugasML.ipynb</code>, <code>outputs/hasil_test.csv</code>). Partisi disebut di tiap slide.</div>
+</section>
+
+<!-- 2 ---------------------------------------------------------------- -->
+<section class="s">
+  <div class="no">2 / 10</div>
+  <div class="tag">Masalah · pengguna · keputusan</div>
+  <h1>Keputusan yang dibantu: URL mana yang diperiksa analis lebih dulu</h1>
+  <div class="cols">
+    <div>
+      <table>
+        <tr><th style="width:32%">Butir</th><th>Isi</th></tr>
+        <tr><td>Pengguna</td><td>Analis keamanan yang menerima URL mencurigakan dari laporan pengguna dan penyaring email</td></tr>
+        <tr><td>Keputusan</td><td>Urutan pemeriksaan (antrean). Keputusan memblokir <b>tetap di tangan analis</b></td></tr>
+        <tr><td>Keluaran model</td><td>Probabilitas phishing per URL; ≥ 0,25 → antrean prioritas</td></tr>
+        <tr><td>Kapan dibuat</td><td>Setelah halaman URL diunduh (28 dari 49 fitur berasal dari isi halaman)</td></tr>
+        <tr><td>Metrik utama</td><td>F1 kelas phishing untuk memilih model; biaya FP + 5 × FN untuk memilih ambang</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>Konsekuensi bila model salah</h2>
+      <ul>
+        <li><b>FN (phishing terlewat):</b> pengguna dapat tertipu dan memasukkan kredensial.</li>
+        <li><b>FP (alarm palsu):</b> waktu analis terbuang; bila diikuti tanpa cek, situs sah ikut terblokir.</li>
+      </ul>
+      <div class="key" style="margin-top:10px"><p style="margin:0">Bobot <b>FN = 5 × FP</b> adalah <b>asumsi skenario</b> (dari P11), bukan biaya nyata. Organisasi pengguna perlu menetapkan bobotnya sendiri.</p></div>
+      <h2 style="margin-top:16px">Pertanyaan riset</h2>
+      <p>Seberapa besar kinerja pada domain yang belum terlihat bergantung pada fitur jalan pintas, dan apakah model non-linear tetap unggul atas regresi logistik saat fitur itu dibuang?</p>
+    </div>
+  </div>
+  <div class="src">Sumber: rumusan proyek, <code>proyek_uas/README.md</code> bagian 1 dan model card bagian 1 dan 3.</div>
+</section>
+
+<!-- 3 ---------------------------------------------------------------- -->
+<section class="s">
+  <div class="no">3 / 10</div>
+  <div class="tag">Data</div>
+  <h1>PhiUSIIL: 235.795 URL, satu baris = satu URL beserta halamannya</h1>
+  <div class="cols">
+    <div style="flex:1.05">
+      <table>
+        <tr><th style="width:34%">Butir</th><th>Isi</th></tr>
+        <tr><td>Sumber</td><td>Prasad &amp; Chandra (2024), UCI id 967, CC BY 4.0; dicek SHA-256, tidak diubah</td></tr>
+        <tr><td>Label</td><td>134.850 sah, 100.945 phishing (42,81%). Kelas positif = phishing</td></tr>
+        <tr><td>Fitur dipakai</td><td>49 numerik: 21 dari string URL, 28 dari isi halaman</td></tr>
+        <tr><td>Dibuang</td><td><code>URLSimilarityIndex</code> (dibentuk dari daftar sumber label = bocor); kolom teks URL, Domain, TLD, Title</td></tr>
+        <tr><td>Kualitas</td><td>0 nilai hilang; 0 vektor fitur train dengan dua label berbeda</td></tr>
+        <tr><td>Waktu</td><td>Tidak ada kolom waktu → tidak bisa diuji pada phishing yang lebih baru</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>Batasan utama: jejak pengumpulan (train, n = 189.066)</h2>
+      <table>
+        <tr><th>Pola di train</th><th class="n">Sah</th><th class="n">Phishing</th></tr>
+        <tr><td><code>IsHTTPS = 0</code></td><td class="n">0</td><td class="n">40.808</td></tr>
+        <tr><td><code>IsHTTPS = 1</code></td><td class="n">107.875</td><td class="n">40.383</td></tr>
+        <tr><td>Halaman kecil (<code>LineOfCode</code> ≤ 20)</td><td class="n">0</td><td class="n">50.161</td></tr>
+      </table>
+      <div class="warn" style="margin-top:12px"><p style="margin:0">Semua URL sah ber-HTTPS dan berhalaman lengkap. Model bisa "mengenali cara pengumpulan data", bukan phishing itu sendiri. Ini diuji dengan ablation (slide 8).</p></div>
+    </div>
+  </div>
+  <div class="src">Sumber: notebook P14 bagian audit data (output sel 23); <code>proyek_uas/data/source.json</code>. Tabel kanan = partisi train.</div>
+</section>
+
+<!-- 4 ---------------------------------------------------------------- -->
+<section class="s">
+  <div class="no">4 / 10</div>
+  <div class="tag">Pembagian data · preprocessing · leakage</div>
+  <h1>Split per domain: host di test tidak pernah muncul di train</h1>
+  <div class="flow">
+    <div class="st">235.795 URL<br><small>dikelompokkan per hostname</small></div><div class="ar">→</div>
+    <div class="st">Train 189.066 URL<br><small>176.068 domain</small></div><div class="ar">→</div>
+    <div class="st">CV 5-fold per domain<br><small>× seed 42, 43, 44 = 15 skor</small></div><div class="ar">→</div>
+    <div class="st">Model, fitur, ambang<br><small>dikunci + SHA-256</small></div><div class="ar">→</div>
+    <div class="st lock">Test 46.729 URL<br><small>19.754 phishing; dinilai sekali</small></div>
+  </div>
+  <div class="cols">
+    <div>
+      <h2>Di mana leakage dicegah</h2>
+      <ul>
+        <li><b>Fitur:</b> <code>URLSimilarityIndex</code> dibuang karena dibentuk dari sumber label.</li>
+        <li><b>Split:</b> per domain; <code>assert</code> irisan domain train–test = 0 dan antar-fold = 0.</li>
+        <li><b>Preprocessing:</b> pemilihan kolom dan <code>StandardScaler</code> di dalam satu <code>Pipeline</code>, dilatih ulang tiap fold.</li>
+        <li><b>Ambang:</b> dipilih dari probabilitas out-of-fold train, bukan dari test.</li>
+        <li><b>Protokol:</b> grid dan aturan pemilihan ditulis sebelum eksekusi; sidik <code>b063fae4…</code>.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Yang belum tertutup (dilaporkan apa adanya)</h2>
+      <ul>
+        <li>Test yang sama <b>sudah dibuka 3 kali</b> (P09, P12, P14). Tidak ada keputusan dari angka test sebelumnya, tetapi test tidak sepenuhnya buta.</li>
+        <li>14.300 URL test (30,6%) berbagi <b>domain induk</b> dengan train; 264 URL test (0,565%) punya vektor fitur kembar dengan train.</li>
+        <li>Diuji ulang dengan CV per domain induk dan per vektor kembar: <b>urutan model tidak berubah</b> (F1 HGB 0,99976 dan 0,99993).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="src">Sumber: notebook P14 sel 17 (split + assert), sel 23 (domain induk, vektor kembar), sel 32 (sensitivitas skema split, CV seed 42 di train); <code>outputs/protokol.json</code>.</div>
+</section>
+
+<!-- 5 ---------------------------------------------------------------- -->
+<section class="s">
+  <div class="no">5 / 10</div>
+  <div class="tag">Baseline · model · validasi</div>
+  <h1>Satu baseline, empat kandidat, anggaran tuning yang sama</h1>
+  <div class="cols">
+    <div style="flex:1.25">
+      <table>
+        <tr><th>Model (urut kesederhanaan)</th><th>3 konfigurasi yang dicoba</th><th>Terpilih</th></tr>
+        <tr><td>Dummy (selalu phishing)</td><td class="muted">tanpa tuning, baseline</td><td>–</td></tr>
+        <tr><td>Regresi logistik + skala</td><td>C ∈ {0,01; 1; 100}</td><td>C = 1</td></tr>
+        <tr><td>Pohon keputusan</td><td>max_depth ∈ {8, 16, tanpa batas}</td><td>16</td></tr>
+        <tr><td>HistGradientBoosting</td><td>max_leaf_nodes ∈ {15, 31, 63}</td><td>15</td></tr>
+        <tr><td>MLP + skala, early stopping</td><td>(8), (32), (64, 32)</td><td>(8)</td></tr>
+      </table>
+      <p class="muted" style="margin-top:8px"><small>Terpilih = konfigurasi kondisi Lengkap. Semua model memakai split, fold, dan metrik yang sama.</small></p>
+    </div>
+    <div>
+      <h2>Aturan pemilihan (ditulis sebelum eksekusi)</h2>
+      <ul>
+        <li>Skor = F1 phishing, rata-rata 15 skor CV per domain di train.</li>
+        <li>Pilih konfigurasi/model <b>paling sederhana</b> dengan F1 ≥ F1 terbaik − 1 sb.</li>
+        <li>Ambang dari grid 0,05–0,95 pada OOF train, minimum FP + 5 × FN.</li>
+      </ul>
+      <h2 style="margin-top:12px">Empat kondisi fitur (ablation)</h2>
+      <ul>
+        <li>Lengkap (49) · Tanpa IsHTTPS (48)</li>
+        <li>URL saja (21) · URL saja tanpa IsHTTPS (20)</li>
+      </ul>
+      <p class="muted"><small>4 kondisi × 13 konfigurasi × 3 seed × 5 fold = 780 skor fold (<code>outputs/log_cv.csv</code>).</small></p>
+    </div>
+  </div>
+  <div class="src">Sumber: <code>proyek_uas/src/phishing_uas.py</code> (<code>buat_pipeline</code>), <code>outputs/protokol.json</code>, <code>outputs/terkunci.json</code>; draf Metode bagian "Model dan pipeline".</div>
+</section>
+
+<!-- 6 ---------------------------------------------------------------- -->
+<section class="s">
+  <div class="no">6 / 10</div>
+  <div class="tag">Hasil evaluasi</div>
+  <h1>HistGradientBoosting terbaik di CV dan test, jauh di atas baseline</h1>
+  <div class="cols">
+    <div style="flex:1.25">
+      <table style="font-size:15.5px">
+        <tr><th>Model</th><th class="n">F1 CV train<br><small>(15 skor, ± sb)</small></th><th class="n">F1 test</th><th class="n">FP</th><th class="n">FN</th><th class="n">Biaya</th></tr>
+        <tr><td>Dummy</td><td class="n">0,60069 ± 0,00802</td><td class="n">0,59426</td><td class="n">26.975</td><td class="n">0</td><td class="n">26.975</td></tr>
+        <tr><td>Regresi logistik</td><td class="n">0,99913 ± 0,00014</td><td class="n">0,99891</td><td class="n">30</td><td class="n">13</td><td class="n">95</td></tr>
+        <tr><td>Pohon keputusan</td><td class="n">0,99850 ± 0,00040</td><td class="n">0,99873</td><td class="n">24</td><td class="n">26</td><td class="n">154</td></tr>
+        <tr class="best"><td>HistGradientBoosting</td><td class="n">0,99990 ± 0,00008</td><td class="n">0,99990</td><td class="n">2</td><td class="n">2</td><td class="n">12</td></tr>
+        <tr><td>MLP</td><td class="n">0,99963 ± 0,00014</td><td class="n">0,99949</td><td class="n">16</td><td class="n">4</td><td class="n">36</td></tr>
+      </table>
+      <ul style="margin-top:12px">
+        <li>Urutan model <b>sama</b> di CV dan di test.</li>
+        <li>McNemar eksak vs LR: hanya HGB salah 3 URL, hanya LR salah 42; p = 8,655 × 10⁻¹⁰ <span class="muted">(asumsi URL independen → optimistis)</span>.</li>
+        <li>F1 semua kandidat ≈ 0,999: bandingkan <b>jumlah galat</b>.</li>
+      </ul>
+    </div>
+    <div style="flex:0.85"><img src="gambar/A_galat_test_per_model.png" alt="Galat test per model"></div>
+  </div>
+  <div class="src">Sumber: notebook P14 bagian 11 (CV per domain di train, seed 42/43/44) dan sel 40, 42 (test per domain, 46.729 URL, ambang terkunci, kondisi Lengkap); <code>outputs/hasil_test.csv</code>.</div>
+</section>
+
+<!-- 7 ---------------------------------------------------------------- -->
+<section class="s">
+  <div class="no">7 / 10</div>
+  <div class="tag">Analisis kesalahan</div>
+  <h1>Galat terkumpul pada phishing ber-HTTPS dengan halaman lengkap</h1>
+  <div class="cols">
+    <div style="flex:1.15">
+      <table>
+        <tr><th>Kelompok di test</th><th class="n">URL</th><th class="n">Galat HGB</th><th class="n">Galat LR</th></tr>
+        <tr><td>Phishing, <code>IsHTTPS = 1</code></td><td class="n">9.306</td><td class="n"><b>2</b> (FN)</td><td class="n">12</td></tr>
+        <tr><td>Phishing, <code>IsHTTPS = 0</code></td><td class="n">10.448</td><td class="n">0</td><td class="n">1</td></tr>
+        <tr><td>Phishing, halaman kecil (LOC ≤ 20)</td><td class="n">12.124</td><td class="n">0</td><td class="n">4</td></tr>
+        <tr><td>Sah (semua ber-HTTPS)</td><td class="n">26.975</td><td class="n">2 (FP)</td><td class="n">30</td></tr>
+        <tr><td>Domain induk baru</td><td class="n">32.429</td><td class="n">2</td><td class="n">35</td></tr>
+        <tr><td>Domain induk terlihat di train</td><td class="n">14.300</td><td class="n">2</td><td class="n">8</td></tr>
+        <tr><td>Vektor fitur kembar dengan train</td><td class="n">264</td><td class="n">0</td><td class="n">0</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>Empat galat model final (P = probabilitas phishing)</h2>
+      <ul>
+        <li><b>FN</b> P = 0,0045 · HTTPS · LineOfCode 213 · .top</li>
+        <li><b>FN</b> P = 0,2071 · HTTPS · LineOfCode 149 · .page</li>
+        <li><b>FP</b> P = 0,9958 · sangat yakin salah: halaman sah tak lazim <i>atau</i> label keliru (perlu cek manual)</li>
+        <li><b>FP</b> P = 0,2860 · muncul hanya karena ambang 0,25 &lt; 0,5</li>
+      </ul>
+      <div class="warn"><p style="margin:0"><b>Kelompok yang berisiko menerima kinerja lebih buruk:</b> penerima phishing yang memakai HTTPS dan halaman lengkap (yang paling mirip situs sah). Laju FN 2/9.306 vs 0/10.448.</p></div>
+      <p class="muted" style="margin-top:8px"><small>Hanya 4 galat: terlalu sedikit untuk analisis segmen yang stabil.</small></p>
+    </div>
+  </div>
+  <div class="src">Sumber: notebook P14 sel 42 (subset domain induk, vektor kembar) dan sel 54–55 (segmen IsHTTPS, halaman kecil); partisi test, ambang terkunci (HGB 0,25; LR 0,25).</div>
+</section>
+
+<!-- 8 ---------------------------------------------------------------- -->
+<section class="s">
+  <div class="no">8 / 10</div>
+  <div class="tag">Rekomendasi</div>
+  <h1>Pakai untuk antrean bila halaman tersedia; tanpa halaman, pilih model lain</h1>
+  <div class="cols">
+    <div style="flex:1.05"><img src="gambar/B_ablation_galat_test.png" alt="Ablation galat test"></div>
+    <div style="flex:0.95">
+      <ol style="padding-left:20px">
+        <li><p><b>HistGradientBoosting, ambang 0,25</b>, untuk menyusun antrean analis pada URL yang halamannya sudah diunduh dan sumbernya mirip PhiUSIIL. Bukti: slide 6 (CV, test, McNemar) dan slide 4 (urutan stabil di dua skema split lebih ketat).</p></li>
+        <li><p><b>Bila halaman tidak dapat diunduh</b>, model ini tidak berlaku. Pada kondisi URL saja, MLP punya galat test terkecil (115 dan 112), tetapi perlu divalidasi sebagai model tersendiri.</p></li>
+        <li><p><b>Jangan memblokir otomatis.</b> Galat HGB naik dari 4 ke 196 saat <code>IsHTTPS</code> dan fitur halaman dibuang: sebagian besar skor berasal dari fitur jalan pintas.</p></li>
+      </ol>
+      <div class="key"><p style="margin:0">Jawaban pertanyaan riset: model non-linear unggul selama fitur halaman ada. Tanpa fitur itu, keunggulan HGB atas regresi logistik hilang (196 vs 158 galat).</p></div>
+    </div>
+  </div>
+  <div class="src">Sumber: notebook P14 sel 40 (galat test per kondisi fitur, 17 pipeline terkunci, 46.729 URL test); grafik dibuat ulang dari <code>outputs/hasil_test.csv</code> tanpa melatih ulang model.</div>
+</section>
+
+<!-- 9 ---------------------------------------------------------------- -->
+<section class="s">
+  <div class="no">9 / 10</div>
+  <div class="tag">Risiko · keterbatasan · etika · batas penggunaan</div>
+  <h1>Skor hampir sempurna ini belum menggambarkan dunia nyata</h1>
+  <div class="cols">
+    <div>
+      <h2>Keterbatasan</h2>
+      <ul>
+        <li>Test sudah dinilai 3 kali (P09, P12, P14).</li>
+        <li>Tidak ada kolom waktu: belum diuji pada phishing baru atau sumber lain.</li>
+        <li>Fitur jalan pintas (<code>IsHTTPS</code>, halaman kecil) adalah jejak pengumpulan data.</li>
+        <li>McNemar menganggap URL independen; bobot biaya 1 : 5 hanya asumsi.</li>
+        <li>Cara penyusun menghitung <code>TLDLegitimateProb</code> dan <code>URLCharProb</code> belum diverifikasi.</li>
+      </ul>
+      <h2 style="margin-top:10px">Etika dan privasi</h2>
+      <ul>
+        <li>FP merugikan pemilik situs sah; FN merugikan pengguna yang tertipu.</li>
+        <li>URL bisa memuat token sesi atau email: simpan fitur, bukan URL mentah.</li>
+        <li>Skor publik dapat dipakai penyerang untuk mencoba variasi sampai lolos.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="warn">
+        <h2 style="color:#c53030">Model TIDAK boleh dipakai untuk</h2>
+        <ul style="margin-bottom:0">
+          <li>memblokir URL otomatis tanpa pemeriksaan manusia;</li>
+          <li>URL yang halamannya tidak dapat diunduh;</li>
+          <li>sumber, negara, atau periode lain sebelum divalidasi ulang dengan data berlabel dari sumber itu;</li>
+          <li>menyatakan URL aman: skor rendah hanya berarti tidak diprioritaskan;</li>
+          <li>menilai reputasi atau niat pemilik situs.</li>
+        </ul>
+      </div>
+      <h2 style="margin-top:14px">Pemantauan bila dipakai</h2>
+      <p>Catat skor, keputusan antrean, dan hasil cek analis. Periksa sampel acak URL yang <i>tidak</i> diprioritaskan (FN tidak terlihat dari antrean). Pantau proporsi <code>IsHTTPS = 1</code> pada phishing terkonfirmasi.</p>
+    </div>
+  </div>
+  <div class="src">Sumber: <code>proyek_uas/reports/model_card.md</code> bagian 2, 5–8; draf Metode–Hasil bagian Keterbatasan.</div>
+</section>
+
+<!-- 10 --------------------------------------------------------------- -->
+<section class="s">
+  <div class="no">10 / 10</div>
+  <div class="tag">Kesimpulan · eksperimen lanjutan</div>
+  <h1>Model final kuat di data ini, tetapi sebagian besar kekuatannya dari jalan pintas</h1>
+  <div class="cols">
+    <div>
+      <h2>Kesimpulan</h2>
+      <ul>
+        <li>Dibanding baseline Dummy (26.975 galat) dan regresi logistik (43), HistGradientBoosting hanya membuat 4 galat dari 46.729 URL test per domain.</li>
+        <li>Keunggulan ini bertahan di CV, test, dan dua skema split yang lebih ketat.</li>
+        <li>Ablation menunjukkan ketergantungan pada <code>IsHTTPS</code> dan fitur halaman (4 → 196 galat).</li>
+        <li>Hasil dapat direproduksi: sidik prediksi final <code>4b9d3b11…</code> sama di lingkungan baru dan di demo.</li>
+      </ul>
+      <h2 style="margin-top:12px">Demo (≤ 3 menit)</h2>
+      <p><code>python demo_prediksi.py</code>: cek SHA-256 data → split per domain → latih pipeline terkunci → ulang prediksi test (sidik sama dengan P14) → contoh antrean → 4 galat. Cadangan bila gagal: <code>demo_output.txt</code>.</p>
+    </div>
+    <div>
+      <h2>Eksperimen lanjutan (urut nilai)</h2>
+      <ol style="padding-left:20px">
+        <li><b>Validasi eksternal/temporal:</b> uji pada URL dari sumber atau periode lain. Ini satu-satunya cara mengukur kinerja di luar jejak pengumpulan PhiUSIIL.</li>
+        <li>Representasi string URL (n-gram karakter) untuk kondisi URL saja.</li>
+        <li>Sensitivitas rasio biaya (1 : 2, 1 : 5, 1 : 10) pada OOF train.</li>
+        <li>Uji berkelompok (bootstrap per domain induk) pengganti McNemar.</li>
+        <li>Pemeriksaan manual FP dengan P = 0,9958 (label keliru?).</li>
+      </ol>
+    </div>
+  </div>
+  <div class="src">Sumber: slide 4–8; <code>proyek_uas/README.md</code> bagian 5 (reproduksi); <code>presentasi_p15/demo_output.txt</code>.</div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Repo ini hanya memuat proyek UAS dan presentasi P15. Semua yang lain di folder tugas_ml diabaikan.
+/*
+!/.gitignore
+!/.github/
+!/proyek_uas/
+!/presentasi_p15/
+
+# Data mentah tidak diunggah (56,9 MB); notebook dan demo mengunduhnya dari UCI dan mengecek SHA-256.
+proyek_uas/data/raw/
+__pycache__/
+.venv/
+.ipynb_checkpoints/

@@ -1,0 +1,37 @@
+========================================================================
+LANGKAH 1. Data: sumber resmi, tidak diubah
+  PhiUSIIL (UCI id 967, CC BY 4.0): 235.795 URL, 100.945 phishing; SHA-256 cocok
+  Fitur: 49 numerik (URLSimilarityIndex dan kolom teks dibuang)
+
+LANGKAH 2. Split per domain: host di test tidak pernah ada di train
+  Train 189.066 URL | test 46.729 URL | irisan domain train-test: 0
+  Sidik indeks test 5d8fe617377db663 = P09-P14 (test yang sama)
+
+LANGKAH 3. Pipeline final terkunci, dilatih HANYA pada train
+  HistGradientBoosting (max_leaf_nodes=15), kondisi Lengkap, ambang 0.25
+  Dilatih dalam 2.4 s
+
+LANGKAH 4. Ulang prediksi test P14 dan cek sidiknya
+  FP 2 | FN 2 | biaya FP + 5 x FN = 12  (P14: FP 2, FN 2, biaya 12)
+  Sidik prediksi 4b9d3b11ed4514e5 -> SAMA dengan P14
+
+LANGKAH 5. Cara pakai: antrean analis (8 URL test acak, URL mentah tidak ditampilkan)
+  P(phishing)  antrean   IsHTTPS LineOfCode URLLength TLD    label
+       1.0000  PRIORITAS       0          2        33 com    phishing
+       0.9999  PRIORITAS       0        662        64 com    phishing
+       0.0004  biasa           1        396        27 net    sah
+       0.0001  biasa           1        446        27 com    sah
+       0.0000  biasa           1       1372        37 es     sah
+       0.0000  biasa           1        777        22 com    sah
+       0.0000  biasa           1       1552        21 org    sah
+       0.0000  biasa           1       1527        34 com    sah
+  Keputusan blokir tetap di tangan analis; skor rendah BUKAN bukti URL aman.
+
+LANGKAH 6. Empat galat model final di test (sama dengan analisis kesalahan P14)
+  FP (URL sah ditandai)   P=0.9958  IsHTTPS=1  LineOfCode=250  TLD=za
+  FP (URL sah ditandai)   P=0.2860  IsHTTPS=1  LineOfCode=152  TLD=com
+  FN (phishing terlewat)  P=0.0045  IsHTTPS=1  LineOfCode=213  TLD=top
+  FN (phishing terlewat)  P=0.2071  IsHTTPS=1  LineOfCode=149  TLD=page
+  Pola: kedua FN adalah phishing ber-HTTPS dengan halaman lengkap, yang paling mirip situs sah.
+
+Selesai dalam 5 s. Salinan output: demo_output.txt

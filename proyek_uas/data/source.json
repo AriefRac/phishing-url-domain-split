@@ -1,0 +1,19 @@
+{
+  "nama": "PhiUSIIL Phishing URL (Website)",
+  "uci_id": 967,
+  "halaman": "https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset",
+  "url_zip": "https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip",
+  "pembuat": "Arvind Prasad dan Shalini Chandra",
+  "artikel_asal": "Prasad, A., & Chandra, S. (2024). PhiUSIIL: A diverse security profile empowered phishing URL detection framework based on similarity index and incremental learning. Computers & Security, 136, 103545. https://doi.org/10.1016/j.cose.2023.103545",
+  "lisensi": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
+  "tanggal_unduh": "2026-11-17",
+  "berkas": {
+    "phiusiil.zip": {"sha256": "0a639fd03aea6308c5b1c10c92aa23c2ce1505447a9137271865cd0badc9a59a"},
+    "PhiUSIIL_Phishing_URL_Dataset.csv": {
+      "sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+      "baris": 235795,
+      "kolom": 56,
+      "label": "1 = legitimate (134850), 0 = phishing (100945)"
+    }
+  }
+}

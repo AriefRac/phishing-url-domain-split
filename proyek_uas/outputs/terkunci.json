@@ -1,0 +1,114 @@
+{
+  "final": {
+    "kondisi": "Lengkap",
+    "model": "HistGradientBoosting",
+    "konfigurasi": "max_leaf_nodes=15",
+    "ambang": 0.25
+  },
+  "pembanding": "Regresi logistik",
+  "semua_pipeline": [
+    {
+      "kondisi": "Lengkap",
+      "model": "Dummy (selalu phishing)",
+      "konfigurasi": "konstan",
+      "ambang": 0.5
+    },
+    {
+      "kondisi": "Lengkap",
+      "model": "Regresi logistik",
+      "konfigurasi": "C=1.0",
+      "ambang": 0.25
+    },
+    {
+      "kondisi": "Lengkap",
+      "model": "Pohon keputusan",
+      "konfigurasi": "max_depth=16",
+      "ambang": 0.25
+    },
+    {
+      "kondisi": "Lengkap",
+      "model": "HistGradientBoosting",
+      "konfigurasi": "max_leaf_nodes=15",
+      "ambang": 0.25
+    },
+    {
+      "kondisi": "Lengkap",
+      "model": "MLP",
+      "konfigurasi": "hidden_layer_sizes=(8,)",
+      "ambang": 0.35
+    },
+    {
+      "kondisi": "Tanpa IsHTTPS",
+      "model": "Regresi logistik",
+      "konfigurasi": "C=100.0",
+      "ambang": 0.3
+    },
+    {
+      "kondisi": "Tanpa IsHTTPS",
+      "model": "Pohon keputusan",
+      "konfigurasi": "max_depth=16",
+      "ambang": 0.25
+    },
+    {
+      "kondisi": "Tanpa IsHTTPS",
+      "model": "HistGradientBoosting",
+      "konfigurasi": "max_leaf_nodes=15",
+      "ambang": 0.1
+    },
+    {
+      "kondisi": "Tanpa IsHTTPS",
+      "model": "MLP",
+      "konfigurasi": "hidden_layer_sizes=(8,)",
+      "ambang": 0.25
+    },
+    {
+      "kondisi": "URL saja",
+      "model": "Regresi logistik",
+      "konfigurasi": "C=100.0",
+      "ambang": 0.2
+    },
+    {
+      "kondisi": "URL saja",
+      "model": "Pohon keputusan",
+      "konfigurasi": "max_depth=16",
+      "ambang": 0.35
+    },
+    {
+      "kondisi": "URL saja",
+      "model": "HistGradientBoosting",
+      "konfigurasi": "max_leaf_nodes=15",
+      "ambang": 0.15
+    },
+    {
+      "kondisi": "URL saja",
+      "model": "MLP",
+      "konfigurasi": "hidden_layer_sizes=(64, 32)",
+      "ambang": 0.15
+    },
+    {
+      "kondisi": "URL saja tanpa IsHTTPS",
+      "model": "Regresi logistik",
+      "konfigurasi": "C=100.0",
+      "ambang": 0.1
+    },
+    {
+      "kondisi": "URL saja tanpa IsHTTPS",
+      "model": "Pohon keputusan",
+      "konfigurasi": "max_depth=None",
+      "ambang": 0.55
+    },
+    {
+      "kondisi": "URL saja tanpa IsHTTPS",
+      "model": "HistGradientBoosting",
+      "konfigurasi": "max_leaf_nodes=63",
+      "ambang": 0.25
+    },
+    {
+      "kondisi": "URL saja tanpa IsHTTPS",
+      "model": "MLP",
+      "konfigurasi": "hidden_layer_sizes=(32,)",
+      "ambang": 0.2
+    }
+  ],
+  "sha256_protokol": "b063fae4d690fb29d961c62b30c4b52b8cbd6b448b6e8815367b49f8614bfe1d"
+}
