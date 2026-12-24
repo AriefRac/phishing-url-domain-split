@@ -47,7 +47,7 @@
   <div class="cols">
     <div class="box"><h2>Masalah</h2><p>Analis keamanan menerima lebih banyak URL mencurigakan daripada yang sanggup diperiksa. Mana yang diperiksa lebih dulu?</p></div>
     <div class="box"><h2>Hasil</h2><p>HistGradientBoosting membuat <b>4 galat dari 46.729 URL test</b> (2 FP, 2 FN). Regresi logistik membuat 43, baseline Dummy 26.975.</p></div>
-    <div class="box"><h2>Peringatan</h2><p>Skor ini bergantung pada jejak pengumpulan data. Tanpa <code>IsHTTPS</code> dan fitur halaman, galat naik menjadi 196.</p></div>
+    <div class="box"><h2>Peringatan</h2><p>Skor ini bergantung pada jejak pengumpulan data. Tanpa <code>IsHTTPS</code> dan fitur halaman, galat HistGradientBoosting naik menjadi 196.</p></div>
   </div>
   <p class="muted" style="margin-top:22px">Rekomendasi: dipakai untuk <b>menyusun antrean pemeriksaan</b>, bukan untuk memblokir otomatis.</p>
   <div class="src">Semua angka di slide ini berasal dari output notebook final P14 (<code>proyek_uas/notebooks/…_P14_TugasML.ipynb</code>, <code>outputs/hasil_test.csv</code>). Partisi disebut di tiap slide.</div>
@@ -107,11 +107,13 @@
         <tr><td><code>IsHTTPS = 0</code></td><td class="n">0</td><td class="n">40.808</td></tr>
         <tr><td><code>IsHTTPS = 1</code></td><td class="n">107.875</td><td class="n">40.383</td></tr>
         <tr><td>Halaman kecil (<code>LineOfCode</code> ≤ 20)</td><td class="n">0</td><td class="n">50.161</td></tr>
+        <tr><td>URL diawali <code>https://www.</code></td><td class="n">107.875</td><td class="n">1.988</td></tr>
+        <tr><td>URL punya path, query, atau fragmen</td><td class="n">0</td><td class="n">23.340</td></tr>
       </table>
-      <div class="warn" style="margin-top:12px"><p style="margin:0">Semua URL sah ber-HTTPS dan berhalaman lengkap. Model bisa "mengenali cara pengumpulan data", bukan phishing itu sendiri. Ini diuji dengan ablation (slide 8).</p></div>
+      <div class="warn" style="margin-top:12px"><p style="margin:0">Semua URL sah ber-HTTPS, berhalaman lengkap, dan berbentuk <code>https://www.</code> tanpa path. Model bisa "mengenali cara pengumpulan data", bukan phishing itu sendiri. Ablation (slide 8) baru menguji HTTPS dan halaman, belum bentuk URL.</p></div>
     </div>
   </div>
-  <div class="src">Sumber: notebook P14 bagian audit data (output sel 23); <code>proyek_uas/data/source.json</code>. Tabel kanan = partisi train.</div>
+  <div class="src">Sumber: notebook P14 bagian audit data (output sel 23); dua baris bentuk URL dari audit tambahan <code>artikel_uas/audit_bentuk_url.ipynb</code>; <code>proyek_uas/data/source.json</code>. Tabel kanan = partisi train.</div>
 </section>
 
 <!-- 4 ---------------------------------------------------------------- -->
@@ -253,10 +255,10 @@
     <div style="flex:0.95">
       <ol style="padding-left:20px">
         <li><p><b>HistGradientBoosting, ambang 0,25</b>, untuk menyusun antrean analis pada URL yang halamannya sudah diunduh dan sumbernya mirip PhiUSIIL. Bukti: slide 6 (CV, test, McNemar) dan slide 4 (urutan stabil di dua skema split lebih ketat).</p></li>
-        <li><p><b>Bila halaman tidak dapat diunduh</b>, model ini tidak berlaku. Pada kondisi URL saja, MLP punya galat test terkecil (115 dan 112), tetapi perlu divalidasi sebagai model tersendiri.</p></li>
-        <li><p><b>Jangan memblokir otomatis.</b> Galat HGB naik dari 4 ke 196 saat <code>IsHTTPS</code> dan fitur halaman dibuang: sebagian besar skor berasal dari fitur jalan pintas.</p></li>
+        <li><p><b>Bila halaman tidak dapat diunduh</b>, model ini tidak berlaku. Pada kondisi URL saja, MLP punya galat test terkecil (115 dan 112), tetapi kondisi ini belum bebas jejak bentuk URL (slide 3).</p></li>
+        <li><p><b>Jangan memblokir otomatis.</b> Galat HGB naik dari 4 ke 196 saat <code>IsHTTPS</code> dan fitur halaman dibuang (F1 test 0,99990 → 0,99504).</p></li>
       </ol>
-      <div class="key"><p style="margin:0">Jawaban pertanyaan riset: model non-linear unggul selama fitur halaman ada. Tanpa fitur itu, keunggulan HGB atas regresi logistik hilang (196 vs 158 galat).</p></div>
+      <div class="key"><p style="margin:0">Jawaban pertanyaan riset: <b>tergantung modelnya</b>. Tanpa fitur halaman, HGB tidak lagi unggul atas regresi logistik (196 vs 158 galat). MLP tetap lebih sedikit galatnya di keempat kondisi; pohon keputusan tidak pernah.</p></div>
     </div>
   </div>
   <div class="src">Sumber: notebook P14 sel 40 (galat test per kondisi fitur, 17 pipeline terkunci, 46.729 URL test); grafik dibuat ulang dari <code>outputs/hasil_test.csv</code> tanpa melatih ulang model.</div>
@@ -273,7 +275,7 @@
       <ul>
         <li>Test sudah dinilai 3 kali (P09, P12, P14).</li>
         <li>Tidak ada kolom waktu: belum diuji pada phishing baru atau sumber lain.</li>
-        <li>Fitur jalan pintas (<code>IsHTTPS</code>, halaman kecil) adalah jejak pengumpulan data.</li>
+        <li>Jejak pengumpulan: <code>IsHTTPS</code>, halaman kecil, dan bentuk URL (<code>URLLength − DomainLength</code> = 7 pada semua URL sah di train).</li>
         <li>McNemar menganggap URL independen; bobot biaya 1 : 5 hanya asumsi.</li>
         <li>Cara penyusun menghitung <code>TLDLegitimateProb</code> dan <code>URLCharProb</code> belum diverifikasi.</li>
       </ul>
@@ -299,21 +301,21 @@
       <p>Catat skor, keputusan antrean, dan hasil cek analis. Periksa sampel acak URL yang <i>tidak</i> diprioritaskan (FN tidak terlihat dari antrean). Pantau proporsi <code>IsHTTPS = 1</code> pada phishing terkonfirmasi.</p>
     </div>
   </div>
-  <div class="src">Sumber: <code>proyek_uas/reports/model_card.md</code> bagian 2, 5–8; draf Metode–Hasil bagian Keterbatasan.</div>
+  <div class="src">Sumber: <code>proyek_uas/reports/model_card.md</code> bagian 2, 5–8; draf Metode–Hasil bagian Keterbatasan; bentuk URL: <code>artikel_uas/audit_bentuk_url.ipynb</code>.</div>
 </section>
 
 <!-- 10 --------------------------------------------------------------- -->
 <section class="s">
   <div class="no">10 / 10</div>
   <div class="tag">Kesimpulan · eksperimen lanjutan</div>
-  <h1>Model final kuat di data ini, tetapi sebagian besar kekuatannya dari jalan pintas</h1>
+  <h1>Model final kuat di data ini, tetapi belum terbukti di luar jejak pengumpulannya</h1>
   <div class="cols">
     <div>
       <h2>Kesimpulan</h2>
       <ul>
         <li>Dibanding baseline Dummy (26.975 galat) dan regresi logistik (43), HistGradientBoosting hanya membuat 4 galat dari 46.729 URL test per domain.</li>
         <li>Keunggulan ini bertahan di CV, test, dan dua skema split yang lebih ketat.</li>
-        <li>Ablation menunjukkan ketergantungan pada <code>IsHTTPS</code> dan fitur halaman (4 → 196 galat).</li>
+        <li>Tanpa <code>IsHTTPS</code> dan fitur halaman, galat HGB naik 4 → 196; MLP (112) tetap di bawah regresi logistik (158).</li>
         <li>Hasil dapat direproduksi: sidik prediksi final <code>4b9d3b11…</code> sama di lingkungan baru dan di demo.</li>
       </ul>
       <h2 style="margin-top:12px">Demo (≤ 3 menit)</h2>
@@ -323,7 +325,7 @@
       <h2>Eksperimen lanjutan (urut nilai)</h2>
       <ol style="padding-left:20px">
         <li><b>Validasi eksternal/temporal:</b> uji pada URL dari sumber atau periode lain. Ini satu-satunya cara mengukur kinerja di luar jejak pengumpulan PhiUSIIL.</li>
-        <li>Representasi string URL (n-gram karakter) untuk kondisi URL saja.</li>
+        <li>Representasi string URL (n-gram karakter), <b>setelah bentuk URL diseragamkan</b> antar-kelas.</li>
         <li>Sensitivitas rasio biaya (1 : 2, 1 : 5, 1 : 10) pada OOF train.</li>
         <li>Uji berkelompok (bootstrap per domain induk) pengganti McNemar.</li>
         <li>Pemeriksaan manual FP dengan P = 0,9958 (label keliru?).</li>

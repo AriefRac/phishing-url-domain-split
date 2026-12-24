@@ -22,6 +22,9 @@ Masukan yang menuntut perubahan desain setelah test dibuka ditulis sebagai Keter
 | 8 | Sensitivitas rasio biaya (1 : 2, 1 : 5, 1 : 10) pada OOF train saja, tanpa mengubah ambang terkunci | Bobot 1 : 5 hanya asumsi; analisis ini tidak menyentuh test | Disarankan |
 | 9 | Ganti atau lengkapi McNemar dengan bootstrap berkelompok per domain induk pada output test P14 yang ada | McNemar menganggap URL independen; ini analisis ketidakpastian, bukan pemilihan ulang | Disarankan |
 | 10 | Nyatakan riwayat pembukaan test (P09, P12, P14) di Metode, bukan hanya di Keterbatasan | Pertanyaan leakage hampir pasti muncul; transparansi lebih kuat bila di depan | Wajib |
+| 11 | Jawaban pertanyaan riset ditulis per model, bukan untuk "model non-linear" sekaligus (**sudah diterapkan 16 Desember 2026**) | MLP di bawah LR di keempat kondisi dan pohon selalu di atas LR (Tabel 1 artikel, `outputs/hasil_test.csv`) | Wajib |
+| 12 | Laporkan jejak bentuk URL sebagai keterbatasan ablasi (**sudah diterapkan 16 Desember 2026**) | `artikel_uas/audit_bentuk_url.ipynb`, data latih saja | Wajib |
+| 13 | Masukkan `audit_bentuk_url.ipynb` ke repositori kode yang dirujuk artikel | Angka bentuk URL di artikel harus bisa diperiksa pembaca | Wajib sebelum submit |
 
 ## B. Log masukan dari presentasi dan tanya jawab (isi saat/sesudah presentasi)
 

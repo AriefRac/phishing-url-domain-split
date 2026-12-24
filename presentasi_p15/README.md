@@ -21,4 +21,5 @@ Bila CSV belum ada di `../proyek_uas/data/raw/`, data diunduh dari UCI dan dicek
 Tidak ada data pribadi atau kredensial di folder ini, dan URL mentah tidak ditampilkan.
 
 Bantuan AI: Claude (Anthropic, Claude Code) membantu menyusun slide, skrip demo, grafik, dan naskah. Verifikasi:
-setiap angka dicocokkan dengan output notebook P14, dan demo mereproduksi sidik prediksi final P14 (`4b9d3b11ed4514e5`).
+setiap angka dicocokkan dengan output notebook P14 (angka bentuk URL: `../artikel_uas/audit_bentuk_url.ipynb`, audit
+data latih yang ditambahkan setelah evaluasi test), dan demo mereproduksi sidik prediksi final P14 (`4b9d3b11ed4514e5`).

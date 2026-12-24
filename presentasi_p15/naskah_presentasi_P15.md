@@ -1,6 +1,7 @@
 # Naskah presentasi P15: pitch 60 detik, pembagian waktu, demo, dan latihan tanya jawab
 
-Semua angka berasal dari output notebook final P14 (`proyek_uas/notebooks/…_P14_TugasML.ipynb`). Baca keras-keras
+Semua angka berasal dari output notebook final P14 (`proyek_uas/notebooks/…_P14_TugasML.ipynb`); angka bentuk URL dari
+`artikel_uas/audit_bentuk_url.ipynb`. Baca keras-keras
 dengan stopwatch minimal dua kali. Bila lewat dari 8 menit, persingkat slide 3 dan 5 dulu, jangan slide 7–9.
 
 ## 1. Elevator pitch 60 detik (±140 kata)
@@ -13,10 +14,10 @@ dengan stopwatch minimal dua kali. Bila lewat dari 8 menit, persingkat slide 3 d
 > yang belum pernah dilihat model. Dari empat model dengan anggaran tuning yang sama, HistGradientBoosting
 > terbaik: hanya 4 galat dari 46.729 URL test, dibanding 43 untuk regresi logistik dan 26.975 untuk baseline.
 >
-> Temuan terpenting justru peringatannya. Di data ini, semua URL sah ber-HTTPS dan berhalaman lengkap. Saat fitur
-> jalan pintas itu dibuang, galat naik dari 4 menjadi 196. Jadi model ini layak untuk menyusun antrean pada data
-> yang mirip, tetapi belum terbukti untuk phishing baru. Langkah berikutnya: menguji pada URL dari sumber dan
-> periode lain.
+> Temuan terpenting justru peringatannya. Di data ini, semua URL sah ber-HTTPS, berhalaman lengkap, dan bentuknya
+> seragam. Tanpa HTTPS dan fitur halaman, galat model terbaik naik dari 4 menjadi 196. Jadi model ini layak untuk
+> menyusun antrean pada data yang mirip, tetapi belum terbukti untuk phishing baru. Langkah berikutnya: menguji pada
+> URL dari sumber dan periode lain.
 
 ## 2. Pembagian waktu (total 8 menit)
 
@@ -29,7 +30,7 @@ dengan stopwatch minimal dua kali. Bila lewat dari 8 menit, persingkat slide 3 d
 | 5 | Baseline, model, validasi | 0:40 | "Setiap model dapat tiga konfigurasi; aturan ditulis sebelum eksekusi." |
 | 6 | Hasil | 1:00 | "Urutan model sama di CV dan test." |
 | 7 | Analisis kesalahan | 1:00 | "Dua FN adalah phishing ber-HTTPS dengan halaman lengkap." |
-| 8 | Rekomendasi + ablation | 1:00 | "Galat naik dari 4 ke 196 tanpa fitur jalan pintas." |
+| 8 | Rekomendasi + ablation | 1:00 | "Tanpa fitur halaman, HGB kalah dari regresi logistik, tetapi MLP tidak." |
 | 9 | Risiko dan batas penggunaan | 0:40 | "Jangan blokir otomatis; skor rendah bukan bukti aman." |
 | 10 | Kesimpulan dan lanjutan | 0:30 | "Eksperimen paling bernilai: validasi pada sumber atau periode lain." |
 
@@ -86,9 +87,9 @@ terukur. Akui juga: dengan hanya 4 galat, analisis segmen ini tidak stabil.
 
 **Q5. Eksperimen lanjutan apa yang paling bernilai?**
 Validasi eksternal atau temporal: uji pipeline yang sama pada URL berlabel dari sumber atau periode lain. Alasannya,
-semua angka sekarang berasal dari satu dataset dengan jejak pengumpulan yang kuat, dan ablation menunjukkan galat
-naik 4 → 196 saat jejak itu dibuang. Hanya data dari luar PhiUSIIL yang dapat menunjukkan apakah model mengenali
-phishing atau mengenali cara pengumpulan data.
+semua angka sekarang berasal dari satu dataset dengan jejak pengumpulan yang kuat: galat HGB naik 4 → 196 saat
+HTTPS dan fitur halaman dibuang, dan jejak bentuk URL belum diuji sama sekali. Hanya data dari luar PhiUSIIL yang
+dapat menunjukkan apakah model mengenali phishing atau mengenali cara pengumpulan data.
 
 **Pertanyaan lain yang mungkin muncul**
 
@@ -103,3 +104,12 @@ phishing atau mengenali cara pengumpulan data.
   apa adanya.
 - *"Apakah demo membuka test lagi?"* Demo hanya mengulang prediksi pipeline yang sudah dikunci dan mengecek bahwa
   sidiknya sama dengan P14. Tidak ada keputusan baru yang diambil dari test.
+- *"Tanpa fitur halaman, F1 masih di atas 0,99. Berarti URL saja cukup?"* Belum tentu. Di data latih, semua URL sah
+  berbentuk `https://www.` tanpa path; aturan satu baris itu saja sudah memberi F1 0,99489. Ini audit tambahan setelah
+  test dibuka, dan saya belum menguji apakah model memang memakainya.
+- *"Bukankah `IsHTTPS` sudah dibuang?"* Kolomnya ya, jejaknya belum. `URLLength − DomainLength` tepat 7 pada semua URL
+  sah di data latih, dan aturan "selisih = 7 → sah" saja memberi F1 0,94195. Ablation berikutnya harus menyeragamkan
+  bentuk URL.
+- *"Jadi model non-linear unggul atau tidak?"* Tergantung modelnya. MLP lebih sedikit galatnya daripada regresi
+  logistik di keempat kondisi (pada URL saja selisihnya kecil: 115 dan 120); pohon keputusan selalu lebih banyak; HGB
+  unggul hanya selama fitur halaman ada.
