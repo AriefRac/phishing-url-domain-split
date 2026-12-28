@@ -1,12 +1,15 @@
 # Deteksi URL Phishing pada Domain yang Tidak Terlihat
 
-Proyek UAS Pembelajaran Mesin (milestone P14: proyek end-to-end yang reproducible)
+Proyek UAS Pembelajaran Mesin
 Muhamad Arief Rachmatullah, NIM 241730035, kelas 5 INF A
 
 Proyek ini membangun dan mengevaluasi pipeline klasifikasi URL phishing pada dataset publik PhiUSIIL.
-Bukti utamanya ada di notebook final
-[`notebooks/241730035_Muhamad_Arief_Rachmatullah_P14_TugasML.ipynb`](notebooks/241730035_Muhamad_Arief_Rachmatullah_P14_TugasML.ipynb).
-Semua angka di README ini disalin dari output notebook tersebut.
+Ada dua notebook utama:
+
+- [Notebook P14](notebooks/241730035_Muhamad_Arief_Rachmatullah_P14_TugasML.ipynb): seluruh eksperimen, dari protokol
+  sampai evaluasi final. Semua angka di README ini disalin dari outputnya.
+- [Notebook UAS](notebooks/241730035_Muhamad_Arief_Rachmatullah_UAS_Pembelajaran_Mesin.ipynb): bukti untuk artikel.
+  Notebook ini memakai keputusan P14, menghitung ulang angka artikel, dan memetakan setiap klaim ke buktinya.
 
 ## 1. Rumusan proyek
 
@@ -52,17 +55,20 @@ Sumber: notebook bagian 11, [`outputs/hasil_test.csv`](outputs/hasil_test.csv), 
 .
 ├── README.md                 dokumen ini
 ├── requirements.txt          versi Python dan pustaka
-├── jalankan.py               menjalankan notebook final dari sel pertama
+├── jalankan.py               menjalankan notebook P14 atau UAS dari sel pertama
 ├── data/
 │   ├── README.md             cara memperoleh data, lisensi, dan isi data
 │   ├── source.json           sumber, lisensi, dan SHA-256 berkas resmi
+│   ├── data_dictionary.xlsx  arti, tipe, rentang, dan pemakaian setiap kolom
 │   └── raw/                  CSV PhiUSIIL (tidak ikut di zip; diunduh otomatis)
 ├── notebooks/
-│   ├── 241730035_Muhamad_Arief_Rachmatullah_P14_TugasML.ipynb   notebook final (sumber semua angka)
+│   ├── 241730035_Muhamad_Arief_Rachmatullah_P14_TugasML.ipynb             eksperimen (sumber semua angka)
+│   ├── 241730035_Muhamad_Arief_Rachmatullah_UAS_Pembelajaran_Mesin.ipynb  notebook UAS (bukti artikel)
 │   └── eksplorasi/           notebook tahap P09–P13 (riwayat keputusan, lihat bagian 6)
 ├── src/
-│   └── phishing_uas.py       pengambilan data, daftar fitur, split per domain, dan pembuat pipeline
-├── outputs/                  dibuat ulang setiap kali notebook dijalankan
+│   ├── phishing_uas.py       pengambilan data, daftar fitur, split per domain, dan pembuat pipeline
+│   └── buat_kamus_data.py    pembuat data_dictionary.xlsx (perlu openpyxl; tidak dipakai notebook)
+├── outputs/                  dibuat ulang setiap kali notebook P14 dijalankan; dibaca oleh notebook UAS
 │   ├── protokol.json         protokol beku, SHA-256-nya, versi pustaka, dan seed
 │   ├── log_cv.csv            780 skor fold (4 kondisi × 13 konfigurasi × 3 seed × 5 fold)
 │   ├── terkunci.json         konfigurasi dan ambang 17 pipeline yang dinilai di test
@@ -74,7 +80,7 @@ Sumber: notebook bagian 11, [`outputs/hasil_test.csv`](outputs/hasil_test.csv), 
     └── draf_metode_hasil.md  draf bagian Metode dan Hasil artikel UAS
 ```
 
-`outputs/`, `reports/figures/`, dan `reports/tables/` ditulis oleh notebook. `reports/model_card.md` dan
+`outputs/`, `reports/figures/`, dan `reports/tables/` ditulis oleh notebook P14. `reports/model_card.md` dan
 `reports/draf_metode_hasil.md` ditulis tangan dari output notebook.
 
 ## 4. Data
@@ -93,13 +99,16 @@ Dari akar proyek:
 python -m venv .venv
 .venv\Scripts\activate            (Windows; di Linux/macOS: source .venv/bin/activate)
 pip install -r requirements.txt
-python jalankan.py
+python jalankan.py uas            (notebook UAS, sekitar 4–11 menit)
+python jalankan.py                (notebook P14, semua eksperimen, 18–44 menit)
 ```
 
-`jalankan.py` menjalankan notebook final dari sel pertama dengan `nbclient` (tanpa batas waktu per sel), menyimpan
+Kedua notebook dapat dijalankan terpisah. Notebook UAS memerlukan isi `outputs/`, yang sudah disertakan.
+
+`jalankan.py` menjalankan notebook dari sel pertama dengan `nbclient` (tanpa batas waktu per sel), menyimpan
 outputnya di berkas yang sama, lalu mencetak daftar sel yang error dan tiga sidik di bawah. Cara lain: buka
 notebook di Jupyter (direktori kerja = `notebooks/`) dan pilih *Run All*. Lama eksekusi bergantung pada beban mesin. Di
-laptop penulis, eksekusi penuh memakan sekitar 18 menit pada eksekusi pertama dan sekitar 44 menit pada eksekusi
+laptop penulis, eksekusi penuh notebook P14 memakan sekitar 18 menit pada eksekusi pertama dan sekitar 44 menit pada eksekusi
 ulang di lingkungan baru. Bagian terlama adalah CV di bagian 11 (2430.4 s pada eksekusi yang tersimpan).
 
 **Yang harus sama saat diulang:** semua skor, konfigurasi terpilih, ambang, dan isi tabel, serta tiga sidik yang dicetak:
@@ -112,7 +121,7 @@ ulang di lingkungan baru. Bagian terlama adalah CV di bagian 11 (2430.4 s pada e
 
 Yang boleh berbeda hanya angka waktu (detik).
 
-**Tanpa state tersembunyi.** Notebook dijalankan berurutan dari atas ke bawah. Notebook tidak membaca berkas
+**Tanpa state tersembunyi.** Notebook P14 dijalankan berurutan dari atas ke bawah. Notebook itu tidak membaca berkas
 selain CSV data, dan semua isi `outputs/` dan `reports/figures|tables/` ditulis ulang. Seed 42 dipakai untuk
 `random`, NumPy, dan semua estimator. CV diulang dengan seed 42, 43, dan 44. `src/phishing_uas.py` hanya berisi
 fungsi tanpa state. Pemeriksaan ini sudah dijalankan: lingkungan baru dipasang dari `requirements.txt`, data
@@ -139,7 +148,8 @@ ke `data_phishing/` di samping notebook.
 | P13 | MLP vs baseline | MLP (8,) menjadi kandidat sementara; test tidak dibuka |
 | P14 | Proyek end-to-end | Protokol beku, ablation, dan sensitivitas split; test **dibuka ketiga kali** sebagai evaluasi final |
 
-Notebook UAS memakai ulang pipeline dan hasil test P14 tanpa memilih ulang model, fitur, atau ambang.
+Notebook UAS memakai ulang pipeline dan ambang P14 tanpa memilih ulang model, fitur, atau ambang. Prediksi test di
+notebook itu mengulang evaluasi P14 dengan konfigurasi yang sama (sidik prediksinya sama), jadi bukan pembukaan baru.
 
 ## 7. Checklist P14
 

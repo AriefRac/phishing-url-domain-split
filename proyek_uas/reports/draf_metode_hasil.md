@@ -102,8 +102,9 @@ HistGradientBoosting (`max_leaf_nodes` = 15) memperoleh F1 tertinggi, 0,99990 ±
 (8) 0,99963 ± 0,00014, regresi logistik (C = 1) 0,99913 ± 0,00014, pohon keputusan (kedalaman 16) 0,99850 ±
 0,00040, dan Dummy 0,60069 ± 0,00802. Tidak ada model yang lebih sederhana yang mencapai batas aturan pemilihan,
 sehingga HistGradientBoosting menjadi pipeline final. Simpangan baku antar-seed untuk keempat kandidat terpilih
-(0,00001–0,00012) lebih kecil daripada simpangan baku 15 skor (0,00008–0,00040). Artinya, variasi terbesar
-berasal dari pembagian domain, bukan dari inisialisasi model.
+(0,00001–0,00012) lebih kecil daripada simpangan baku 15 skor (0,00008–0,00040). Hal ini wajar karena
+rata-rata lima fold lebih stabil daripada satu skor. Karena seed mengubah pembagian fold sekaligus inisialisasi
+model, rancangan ini tidak dapat memisahkan pengaruh keduanya.
 
 **Tabel 1.** F1 CV per domain di train (rata-rata ± sb, 15 skor; konfigurasi terpilih per kondisi)
 

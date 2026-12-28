@@ -1,8 +1,9 @@
-"""Jalankan notebook final dari sel pertama, simpan outputnya, lalu cetak ringkasan pemeriksaan.
+"""Jalankan satu notebook proyek dari sel pertama, simpan outputnya, lalu cetak ringkasan pemeriksaan.
 
 Pemakaian, dari akar proyek:
     pip install -r requirements.txt
-    python jalankan.py
+    python jalankan.py        notebook P14: semua eksperimen, menulis ulang outputs/ dan reports/
+    python jalankan.py uas    notebook UAS: membaca outputs/ P14 dan memeriksanya, tidak menulis berkas lain
 
 Bila data/raw/ masih kosong, notebook mengunduh ZIP resmi UCI dan memeriksa SHA-256 CSV-nya.
 """
@@ -18,7 +19,14 @@ import nbformat
 from nbclient import NotebookClient
 
 AKAR = Path(__file__).resolve().parent
-NOTEBOOK = AKAR / "notebooks" / "241730035_Muhamad_Arief_Rachmatullah_P14_TugasML.ipynb"
+PILIHAN = {
+    "p14": "241730035_Muhamad_Arief_Rachmatullah_P14_TugasML.ipynb",
+    "uas": "241730035_Muhamad_Arief_Rachmatullah_UAS_Pembelajaran_Mesin.ipynb",
+}
+pilih = sys.argv[1].lower() if len(sys.argv) > 1 else "p14"
+if pilih not in PILIHAN:
+    sys.exit(f"Pilihan tidak dikenal: {pilih}. Gunakan salah satu dari {list(PILIHAN)}.")
+NOTEBOOK = AKAR / "notebooks" / PILIHAN[pilih]
 
 nb = nbformat.read(NOTEBOOK, as_version=4)
 t0 = time.perf_counter()
