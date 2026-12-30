@@ -1,5 +1,8 @@
 # Draf bagian Metode dan Hasil artikel UAS
 
+> **Draf lama dari P14, disimpan sebagai arsip.** Jurnal sasaran sekarang JATI (ITN Malang), bukan J-ICOM. Isi artikel yang
+> berlaku mengikuti naskah JATI, dan buktinya ada di notebook UAS.
+
 Draf ini ditulis dalam bahasa Indonesia, mengikuti bahasa tugas. Bahasa, templat, dan gaya sitasinya perlu
 disesuaikan dengan jurnal sasaran; status SINTA dan ketentuan J-ICOM perlu diverifikasi. Semua angka berasal dari
 output notebook final `notebooks/241730035_Muhamad_Arief_Rachmatullah_P14_TugasML.ipynb`. Setiap paragraf menyebut

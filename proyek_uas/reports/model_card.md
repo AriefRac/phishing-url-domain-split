@@ -43,8 +43,9 @@ Model ini dimaksudkan untuk URL yang sumbernya mirip PhiUSIIL.
   tidak memerlukan penskalaan. Penskalaan hanya dipakai pada regresi logistik dan MLP, juga di dalam `Pipeline`.
 - **Validasi.** CV 5-fold per domain di train, diulang dengan seed 42, 43, dan 44 (15 skor per kandidat). Setiap
   model diberi tiga konfigurasi. Aturan pemilihan: konfigurasi atau model paling sederhana dengan F1 ≥ F1 terbaik −
-  sb terbaik. Ambang dipilih dari probabilitas out-of-fold seed 42 dengan meminimalkan FP + 5 × FN. Test dinilai
-  satu kali setelah semua keputusan dikunci.
+  sb terbaik. Ambang dipilih dari probabilitas out-of-fold seed 42 dengan meminimalkan FP + 5 × FN. Di P14,
+  test dinilai satu kali setelah semua keputusan dikunci. Test yang sama sudah pernah dibuka di P09 dan P12, dan hasil
+  P12 sudah diketahui saat protokol P14 ditulis.
 - **Metrik.** F1 kelas phishing untuk pemilihan. Biaya FP + 5 × FN, precision, recall, spesifisitas, PR-AUC, dan
   ROC-AUC untuk evaluasi.
 
@@ -72,7 +73,7 @@ Model ini dimaksudkan untuk URL yang sumbernya mirip PhiUSIIL.
 - Untuk memblokir otomatis tanpa pemeriksaan manusia.
 - Untuk menilai reputasi atau niat pemilik situs.
 - Pada URL yang halamannya tidak dapat diunduh. Pipeline final memakai fitur halaman. Untuk kondisi "URL saja",
-  pipeline lain telah dinilai (MLP terbaik, galat test 115 pada 21 fitur URL), tetapi pipeline itu bukan model ini.
+  pipeline lain telah dinilai (MLP paling sedikit galatnya, 115 pada test dengan 21 fitur URL), tetapi pipeline itu bukan model ini.
 - Pada aliran URL dari sumber, negara, atau periode lain sebelum divalidasi ulang dengan data berlabel dari sumber
   itu.
 - Sebagai bukti bahwa sebuah URL aman. Skor rendah hanya berarti URL itu tidak diprioritaskan.

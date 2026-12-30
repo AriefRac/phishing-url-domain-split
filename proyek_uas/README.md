@@ -28,7 +28,8 @@ Ada dua notebook utama:
 
 Baseline dan empat model memakai split, pipeline, fold, metrik, dan anggaran tuning yang sama (3 konfigurasi per model).
 F1 CV adalah rata-rata ± simpangan baku 15 skor (CV 5-fold per domain di train × seed 42, 43, 44).
-Test berisi 46.729 URL dari hostname yang tidak ada di train dan dinilai satu kali setelah semua keputusan dikunci.
+Test berisi 46.729 URL dari hostname yang tidak ada di train. Di P14, test dinilai satu kali setelah semua keputusan
+dikunci, tetapi test yang sama sudah pernah dibuka di P09 dan P12 (lihat bagian 6).
 
 | Model (kondisi Lengkap) | Konfigurasi terpilih | F1 CV | Ambang | F1 test | FP | FN | Biaya test (FP + 5 × FN) |
 |---|---|---|---:|---:|---:|---:|---:|
@@ -46,7 +47,7 @@ Sumber: notebook bagian 11, [`outputs/hasil_test.csv`](outputs/hasil_test.csv), 
   3. Urutan model bertahan pada dua skema CV yang lebih ketat: per domain induk dan per vektor fitur kembar.
 
   Analisis kesalahan memberi alasan untuk tidak memblokir otomatis. Kedua FN model final adalah phishing ber-HTTPS dengan halaman lengkap (`LineOfCode` 213 dan 149), yaitu jenis phishing yang paling mirip situs sah.
-- **Ketergantungan pada jalan pintas:** tanpa `IsHTTPS` dan fitur halaman (20 fitur URL), F1 CV semua kandidat masih di atas 0.99. Namun galat test HistGradientBoosting naik dari 4 menjadi 196, dan MLP menjadi model terbaik pada kondisi itu.
+- **Ketergantungan pada jalan pintas:** tanpa `IsHTTPS` dan fitur halaman (20 fitur URL), F1 CV semua kandidat masih di atas 0.99. Namun galat test HistGradientBoosting naik dari 4 menjadi 196. Pada kondisi itu MLP membuat galat paling sedikit (112), sedangkan PR-AUC tertinggi tetap milik HistGradientBoosting (0.99931).
 - **Hasil yang tidak mendukung dugaan awal** dijelaskan di notebook (sesudah bagian 13). Di antaranya: MLP, kandidat utama P13, kalah dari HistGradientBoosting.
 
 ## 3. Struktur folder
@@ -64,7 +65,7 @@ Sumber: notebook bagian 11, [`outputs/hasil_test.csv`](outputs/hasil_test.csv), 
 ├── notebooks/
 │   ├── 241730035_Muhamad_Arief_Rachmatullah_P14_TugasML.ipynb             eksperimen (sumber semua angka)
 │   ├── 241730035_Muhamad_Arief_Rachmatullah_UAS_Pembelajaran_Mesin.ipynb  notebook UAS (bukti artikel)
-│   └── eksplorasi/           notebook tahap P09–P13 (riwayat keputusan, lihat bagian 6)
+│   └── eksplorasi/           notebook tahap P09–P13 (hanya di repositori, tidak ikut di zip UAS; lihat bagian 6)
 ├── src/
 │   ├── phishing_uas.py       pengambilan data, daftar fitur, split per domain, dan pembuat pipeline
 │   └── buat_kamus_data.py    pembuat data_dictionary.xlsx (perlu openpyxl; tidak dipakai notebook)
@@ -99,7 +100,7 @@ Dari akar proyek:
 python -m venv .venv
 .venv\Scripts\activate            (Windows; di Linux/macOS: source .venv/bin/activate)
 pip install -r requirements.txt
-python jalankan.py uas            (notebook UAS, sekitar 4–11 menit)
+python jalankan.py uas            (notebook UAS, sekitar 4–17 menit)
 python jalankan.py                (notebook P14, semua eksperimen, 18–44 menit)
 ```
 
@@ -134,7 +135,9 @@ lain dapat mengubah angka pada digit kecil, terutama pada HistGradientBoosting d
 
 ## 6. Riwayat proyek dan notebook eksplorasi
 
-Notebook di `notebooks/eksplorasi/` adalah tahap sebelumnya. Isinya disalin apa adanya beserta outputnya dan
+Notebook tahap sebelumnya ada di repositori, di folder
+[`notebooks/eksplorasi/`](https://github.com/AriefRac/phishing-url-domain-split/tree/main/proyek_uas/notebooks/eksplorasi).
+Folder itu tidak disertakan di zip UAS, sesuai komentar dosen pada P14. Isinya disalin apa adanya beserta outputnya dan
 tidak diperlukan untuk mereproduksi hasil final. Notebook-notebook itu ditulis untuk folder kuliah yang
 menyimpan data di `data_phishing/`, jadi bila dijalankan dari folder ini, sel datanya akan mengunduh ulang CSV
 ke `data_phishing/` di samping notebook.
